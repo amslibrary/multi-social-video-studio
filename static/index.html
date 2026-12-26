@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multi-Social Video Studio — amslibrary</title>
+  <style>
+    :root {
+      --bg: #0b101b;
+      --card: #121a2b;
+      --card-2: #172238;
+      --border: #253352;
+      --text: #eef3fb;
+      --muted: #93a6c8;
+      --accent: #4f8cff;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.45;
+    }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding: 16px 24px; border-bottom: 1px solid var(--border);
+      background: #0e1525; position: sticky; top: 0; z-index: 10;
+    }
+    .brand h1 { margin: 0; font-size: 1.15rem; font-weight: 700; }
+    .brand small { color: var(--muted); }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .badge {
+      padding: 5px 10px; border-radius: 999px; font-size: 0.78rem;
+      background: var(--card-2); border: 1px solid var(--border); color: var(--muted);
+    }
+    .badge.ok { color: #86efac; border-color: #166534; background: #052e16; }
+    .badge.warn { color: #fde68a; border-color: #92400e; background: #451a03; }
+    .container { max-width: 1220px; margin: 22px auto; padding: 0 18px 60px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 9px 16px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card); color: var(--muted); cursor: pointer; font-weight: 600;
+    }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 1.02rem; }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+    label { display: block; font-size: 0.84rem; color: var(--muted); margin: 10px 0 4px; }
+    input[type="text"], input[type="datetime-local"], select, textarea {
+      width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); font: inherit;
+    }
+    textarea { min-height: 82px; resize: vertical; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+    button, a.btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 9px 15px;
+      border-radius: 8px; border: 1px solid transparent; cursor: pointer;
+      font: inherit; font-weight: 600; font-size: 0.88rem; text-decoration: none;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-secondary { background: var(--card-2); color: var(--text); border-color: var(--border); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .plat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; margin-top: 8px; }
+    .plat-item {
+      display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+      border: 1px solid var(--border); border-radius: 8px; background: var(--card-2); font-size: 0.84rem;
+    }
+    .exports-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 12px; }
+    .export-box { border: 1px solid var(--border); border-radius: 8px; padding: 8px; background: #0d1322; }
+    .export-box video { width: 100%; max-height: 180px; border-radius: 6px; background: #000; }
+    .cap-card { border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-top: 10px; background: #0e1626; }
+    .log-box {
+      background: #080d17; border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px; font-family: ui-monospace, monospace; font-size: 0.8rem;
+      overflow-x: auto; max-height: 360px; white-space: pre-wrap;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
+    .hidden { display: none; }
+    #toast {
+      position: fixed; bottom: 18px; right: 18px; padding: 10px 16px; border-radius: 8px;
+      background: #1d4ed8; color: #fff; font-weight: 600; display: none; z-index: 50;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Multi-Social Video Studio</h1>
+    <small>One Master Video -> All Social Categories in One Shot (amslibrary)</small>
+  </div>
+  <div class="badges">
+    <span id="b-ffmpeg" class="badge">FFmpeg: checking...</span>
+    <span id="b-enc" class="badge">Encoder: ...</span>
+    <span id="b-mode" class="badge warn">Mode: sandbox</span>
+    <a class="btn btn-secondary" href="/api/package/zip">Download Shareable ZIP</a>
+  </div>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('studio', this)">1. One-Shot Studio</button>
+    <button class="tab-btn" onclick="showTab('logs', this)">2. Publish Logs</button>
+    <button class="tab-btn" onclick="showTab('skills', this)">3. Antigravity Skills (./skills)</button>
+  </div>
+
+  <div id="tab-studio">
+    <div class="grid">
+      <div class="card">
+        <h2>Step 1 — Video Source & Multi-Ratio Export</h2>
+        <p class="muted">Upload an MP4 or generate a quick demo test video, then export 16:9, 9:16, and 1:1 together.</p>
+        <label>Video Title</label>
+        <input id="inp-title" type="text" value="5 AI Productivity Tips for Creators" />
+        <label>Topic / Summary (used for SEO & AI Captions)</label>
+        <input id="inp-topic" type="text" value="Repurpose one master video across YouTube, Shorts, Reels, TikTok, LinkedIn, and X" />
+        <label>Upload MP4 (optional for friends testing without files)</label>
+        <input id="inp-file" type="file" accept="video/*" />
+        <div class="row">
+          <button class="btn-secondary" onclick="createDemo()">Generate Demo Video (4s)</button>
+          <button class="btn-primary" onclick="uploadVideo()">Upload Selected Video</button>
+          <button id="btn-export" class="btn-green" onclick="exportAll()" disabled>Auto-Export All 3 Ratios</button>
+        </div>
+        <p id="job-status" class="muted" style="margin-top:10px;">Active Job: None yet</p>
+        <div id="exports-grid" class="exports-grid"></div>
+      </div>
+
+      <div class="card">
+        <h2>Step 2 — Target Social Categories & Captions</h2>
+        <p class="muted">Pick every category you want to target in one shot, then generate tailored copy.</p>
+        <div id="plat-grid" class="plat-grid"></div>
+        <div class="row">
+          <button id="btn-captions" class="btn-primary" onclick="genCaptions()" disabled>Generate Platform Captions</button>
+        </div>
+        <div id="captions-list"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px;">
+      <h2>Step 3 — One-Shot Schedule & Dispatch</h2>
+      <div class="grid">
+        <div>
+          <label>Schedule Time (leave empty for immediate one-shot dispatch)</label>
+          <input id="inp-sched" type="datetime-local" />
+        </div>
+        <div>
+          <label>Connector Mode</label>
+          <select id="inp-mode">
+            <option value="sandbox">Sandbox Test Mode (Safe Simulation + SHA-256 Receipts)</option>
+            <option value="postiz">Self-Hosted Postiz (Requires POSTIZ_API_KEY in .env)</option>
+            <option value="webhook">Custom Webhook (Requires PUBLISH_WEBHOOK_URL in .env)</option>
+          </select>
+        </div>
+      </div>
+      <div class="row" style="margin-top:14px;">
+        <label style="display:flex;align-items:center;gap:8px;margin:0;color:var(--text);cursor:pointer;">
+          <input id="chk-approve" type="checkbox" /> I reviewed the ratios & captions and approve multi-platform dispatch
+        </label>
+        <button id="btn-publish" class="btn-green" onclick="publishOneShot()" disabled>One-Shot Publish / Schedule</button>
+      </div>
+      <div id="pub-results" style="margin-top:14px;"></div>
+    </div>
+  </div>
+
+  <div id="tab-logs" class="card hidden">
+    <div class="row" style="justify-content:space-between;margin-top:0;">
+      <h2>Publish & Simulation Receipts</h2>
+      <button class="btn-secondary" onclick="loadLogs()">Refresh Logs</button>
+    </div>
+    <table>
+      <thead><tr><th>Time (UTC)</th><th>Job</th><th>Platform</th><th>Mode</th><th>Status</th><th>Ratio / ID</th></tr></thead>
+      <tbody id="logs-tbody"></tbody>
+    </table>
+  </div>
+
+  <div id="tab-skills" class="card hidden">
+    <h2>Portable Antigravity Skills Folder (<code>./skills/</code>)</h2>
+    <p class="muted">Run <code>.\install_skills.ps1</code> (Windows) or <code>./install_skills.sh</code> (macOS/Linux) to load these skills into Antigravity.</p>
+    <div id="skills-list"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+let activeJob = null;
+let platformsMeta = {};
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(() => { el.style.display = 'none'; }, 3500);
+}
+
+function showTab(name, btn) {
+  ['studio', 'logs', 'skills'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
+  document.getElementById('tab-' + name).classList.remove('hidden');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (name === 'logs') loadLogs();
+  if (name === 'skills') loadSkills();
+}
+
+function selectedPlatforms() {
+  return Array.from(document.querySelectorAll('.plat-chk:checked')).map(c => c.value);
+}
+
+async function init() {
+  const res = await fetch('/api/health');
+  const h = await res.json();
+  platformsMeta = h.platforms;
+  const ff = h.ffmpeg;
+  const bf = document.getElementById('b-ffmpeg');
+  bf.textContent = ff.ffmpeg_installed ? 'FFmpeg: Ready' : 'FFmpeg: Missing!';
+  bf.className = 'badge ' + (ff.ffmpeg_installed ? 'ok' : 'warn');
+  document.getElementById('b-enc').textContent = 'Encoder: ' + ff.encoder;
+  document.getElementById('b-mode').textContent = 'Default: ' + h.connector_mode;
+  document.getElementById('inp-mode').value = h.connector_mode;
+
+  const pg = document.getElementById('plat-grid');
+  pg.innerHTML = Object.entries(platformsMeta).map(([k, v]) => `
+    <label class="plat-item">
+      <input class="plat-chk" type="checkbox" value="${k}" checked />
+      <span><strong>${v.label}</strong><br><small class="muted">${v.default_ratio} • max ${v.max_chars}c</small></span>
+    </label>
+  `).join('');
+}
+
+function setActiveJob(job) {
+  activeJob = job;
+  document.getElementById('job-status').textContent = `Active Job: ${job.id} (${job.status}) — ${job.source_meta.width || '?'}x${job.source_meta.height || '?'}`;
+  document.getElementById('btn-export').disabled = false;
+  document.getElementById('btn-captions').disabled = false;
+  document.getElementById('btn-publish').disabled = false;
+
+  const eg = document.getElementById('exports-grid');
+  const exports = job.exports || {};
+  eg.innerHTML = Object.entries(exports).map(([ratio, info]) => {
+    const fileName = info.path.split(/[\\/]/).pop();
+    return `<div class="export-box">
+      <strong>${ratio} (${info.width}x${info.height})</strong><br>
+      <small class="muted">${info.encoder} • ${info.duration_sec}s</small>
+      <video controls src="/exports/${job.id}/${fileName}"></video>
+    </div>`;
+  }).join('');
+
+  const cl = document.getElementById('captions-list');
+  const caps = job.captions || {};
+  cl.innerHTML = Object.entries(caps).map(([plat, c]) => `
+    <div class="cap-card">
+      <strong>${c.label}</strong> <small class="muted">(${c.recommended_ratio} • ${c.char_count}/${c.char_limit} chars)</small>
+      ${c.title ? `<div class="muted" style="margin-top:4px;">Title: ${c.title}</div>` : ''}
+      <textarea readonly style="margin-top:6px;">${c.caption}</textarea>
+    </div>
+  `).join('');
+}
+
+async function createDemo() {
+  toast('Synthesizing 4s test MP4 with FFmpeg...');
+  const res = await fetch('/api/jobs/demo', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      title: document.getElementById('inp-title').value,
+      topic: document.getElementById('inp-topic').value,
+      duration_sec: 4
+    })
+  });
+  const data = await res.json();
+  if (!res.ok) return toast('Error: ' + data.detail);
+  setActiveJob(data);
+  toast('Demo video ready!');
+}
+
+async function uploadVideo() {
+  const f = document.getElementById('inp-file').files[0];
+  if (!f) return toast('Choose a video file first or click Generate Demo Video.');
+  const fd = new FormData();
+  fd.append('file', f);
+  fd.append('title', document.getElementById('inp-title').value);
+  fd.append('topic', document.getElementById('inp-topic').value);
+  toast('Uploading & inspecting video...');
+  const res = await fetch('/api/jobs/upload', { method: 'POST', body: fd });
+  const data = await res.json();
+  if (!res.ok) return toast('Error: ' + data.detail);
+  setActiveJob(data);
+  toast('Uploaded cleanly!');
+}
+
+async function exportAll() {
+  if (!activeJob) return;
+  toast('Exporting 16:9, 9:16, and 1:1 MP4s...');
+  const res = await fetch(`/api/jobs/${activeJob.id}/export`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ ratios: ['16:9', '9:16', '1:1'] })
+  });
+  const data = await res.json();
+  if (!res.ok) return toast('Export failed: ' + data.detail);
+  setActiveJob(data);
+  toast('All 3 aspect ratios exported & verified!');
+}
+
+async function genCaptions() {
+  if (!activeJob) return;
+  toast('Generating platform captions...');
+  const res = await fetch(`/api/jobs/${activeJob.id}/captions`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      title: document.getElementById('inp-title').value,
+      topic: document.getElementById('inp-topic').value,
+      platforms: selectedPlatforms(),
+      use_ollama: true
+    })
+  });
+  const data = await res.json();
+  if (!res.ok) return toast('Caption error: ' + data.detail);
+  setActiveJob(data.job);
+  toast('Captions ready (' + data.engine + ')');
+}
+
+async function publishOneShot() {
+  if (!activeJob) return;
+  const approved = document.getElementById('chk-approve').checked;
+  if (!approved) return toast('Please check the approval box before publishing.');
+  const res = await fetch(`/api/jobs/${activeJob.id}/publish`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      platforms: selectedPlatforms(),
+      scheduled_at: document.getElementById('inp-sched').value,
+      approved: true,
+      connector_mode: document.getElementById('inp-mode').value
+    })
+  });
+  const data = await res.json();
+  if (!res.ok) return toast('Publish blocked: ' + data.detail);
+  setActiveJob(data.job);
+  const rows = data.results.map(r =>
+    `<tr><td>${r.platform}</td><td>${r.connector}</td><td><strong>${r.status}</strong></td><td><code>${(r.receipt.ratio || '')} / ${(r.receipt.idempotency_key || '')}</code></td></tr>`
+  ).join('');
+  document.getElementById('pub-results').innerHTML = `<table><thead><tr><th>Platform</th><th>Connector</th><th>Status</th><th>Receipt</th></tr></thead><tbody>${rows}</tbody></table>`;
+  toast('One-shot dispatch complete!');
+}
+
+async function loadLogs() {
+  const res = await fetch('/api/logs');
+  const logs = await res.json();
+  document.getElementById('logs-tbody').innerHTML = logs.map(l => `
+    <tr>
+      <td>${l.created_at}</td><td>${l.job_id}</td><td>${l.platform}</td>
+      <td>${l.connector}</td><td>${l.status}</td>
+      <td><code>${l.receipt.ratio || ''} ${l.receipt.idempotency_key || l.receipt.error || ''}</code></td>
+    </tr>
+  `).join('');
+}
+
+async function loadSkills() {
+  const res = await fetch('/api/skills');
+  const skills = await res.json();
+  document.getElementById('skills-list').innerHTML = skills.map(s => `
+    <div class="cap-card">
+      <strong>skills/${s.name}/SKILL.md</strong>
+      <div class="log-box" style="margin-top:8px;">${s.content.replace(/</g, '&lt;')}</div>
+    </div>
+  `).join('');
+}
+
+init();
+</script>
+</body>
+</html>

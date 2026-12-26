@@ -1,0 +1,15 @@
+{
+  "name": "amsan-social-studio",
+  "version": "1.0.0",
+  "description": "Portable multi-platform social video export, SEO captioning, and one-shot publishing skills by amslibrary",
+  "author": {
+    "name": "amslibrary"
+  },
+  "skills": [
+    "skills/social-publisher",
+    "skills/multi-ratio-export",
+    "skills/seo-caption-writer",
+    "skills/subtitles-branding",
+    "skills/batch-scheduler"
+  ]
+}
